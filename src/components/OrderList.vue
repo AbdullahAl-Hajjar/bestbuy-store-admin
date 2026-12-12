@@ -4,16 +4,18 @@
       <thead>
         <tr>
           <th>Order ID</th>
+          <th>Placed</th>
           <th>Customer ID</th>
           <th>Status</th>
-          <th>Total</th>
+          <th>Total (CAD)</th>
         </tr>
       </thead>
       <tr v-for="order in orders" :key="order.orderId">
         <td><router-link :to="`/order/${order.orderId}`">{{ order.orderId }}</router-link></td>
+        <td>{{ formatTime(order.createdAt) }}</td>
         <td>{{ order.customerId }}</td>
-        <td>{{ order.status }}</td>
-        <td>{{ orderTotal(order) }}</td>
+        <td>{{ statusLabel(order.status) }}</td>
+        <td>${{ orderTotal(order) }}</td>
       </tr>
     </table>
   </div>
@@ -35,6 +37,12 @@
     methods: {
       fetchOrders() {
         this.$emit('fetchOrders')
+      },
+      statusLabel(status) {
+        return ['Pending', 'Processing', 'Complete'][status] || status
+      },
+      formatTime(timestamp) {
+        return timestamp ? new Date(timestamp).toLocaleString() : ''
       },
       orderTotal(order) {
         let total = 0;

@@ -7,7 +7,8 @@
     <div class="order-header">
       <p><b>Order ID:</b> {{ order.orderId }}</p>
       <p><b>Customer ID:</b> {{ order.customerId }}</p>
-      <p><b>Status:</b> {{ order.status }}</p>
+      <p><b>Placed:</b> {{ order.createdAt ? new Date(order.createdAt).toLocaleString() : 'unknown' }}</p>
+      <p><b>Status:</b> {{ ['Pending', 'Processing', 'Complete'][order.status] || order.status }}</p>
     </div>
     <div class="order-items">
       <table>
@@ -24,8 +25,8 @@
           <td><router-link :to="`/product/${item.productId}`">{{ item.productId }}</router-link></td>
           <td>{{ productLookup(item.productId) }}</td>
           <td>{{ item.quantity }}</td>
-          <td>{{ item.price.toFixed(2) }}</td>
-          <td>{{ (item.quantity * item.price).toFixed(2) }}</td>
+          <td>${{ item.price.toFixed(2) }}</td>
+          <td>${{ (item.quantity * item.price).toFixed(2) }}</td>
         </tr>
         <tfoot>
           <tr>
@@ -33,14 +34,14 @@
             <td></td>
             <td></td>
             <td></td>
-            <td><b>{{ orderTotal() }}</b></td>
+            <td><b>${{ orderTotal() }} CAD</b></td>
           </tr>
         </tfoot>
       </table>
     </div>
   </div>
   <div class="order-detail" v-else>
-    <h3>Opps! That order was not found...</h3>
+    <h3>Oops! That order was not found...</h3>
   </div>
 </template>
 
@@ -97,7 +98,8 @@
         this.$emit('completeOrder', this.order.orderId)
       },
       productLookup(id) {
-        return this.products.find(product => product.id === id).name;
+        const product = this.products.find(product => product.id === id);
+        return product ? product.name : `Unknown product ${id}`;
       },
       orderTotal() {
         let total = 0;

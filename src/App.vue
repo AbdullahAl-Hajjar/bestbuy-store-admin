@@ -97,7 +97,7 @@ export default {
           if (!response.ok) {
             alert('Error occurred while processing order')
           } else {
-            alert('Order successfully processed')
+            alert('Order fulfilled and marked complete')
             // remove the order from the list
             this.orders = this.orders.filter(order => order.orderId !== orderId);
             this.$router.go(-1);
